@@ -1,0 +1,80 @@
+1.
+emp(empno, ename, sal)
+Question:
+Show:
+HIGH if salary > 5000
+MEDIUM if salary between 3000 and 5000
+LOW otherwise
+
+Expected columns:
+| ename | sal | salary_status |
+
+select ename,sal,case
+when sal>5000 then 'HIGH'
+when sal between 3000 and 5000 then 'MEDIUM'
+else 'LOW'
+end as salary_status
+from emp;
+
+
+2.numbers(num)
+select num,case 
+when mod(num,2)=0 then 'EVEN'
+else 'ODD'
+end as number_type
+from numbers;
+
+3.
+students(name, marks)
+
+select name,case
+when marks>=40 then 'PASS'
+else 'FAIL'
+end as status
+from students;
+
+4.
+employees(emp_name, salary)
+
+select emp_name,salary,case
+when salary>5000 then salary+salary*20/100
+else salary+salary*10/100
+end as bonus
+from employees;
+
+5.
+transactions(txn_type)
+
+select count(case
+when txn_type='CREDIT' then 1
+end) as total_credits,count(case
+when txn_type='DEBIT' then 1
+end) as total_debits
+from transactions;
+
+6.
+customers(customer_name, total_purchase)
+
+Question:
+Classify customers:
+GOLD → purchase > 10000
+SILVER → purchase between 5000 and 10000
+BRONZE → otherwise
+
+select customer_name,case
+when total_purchase>10000 then 'GOLD'
+when total_purchase between 5000 and 10000 then 'SILVER'
+else 'BRONZE'
+end as category
+from customers;
+
+7.
+employees(emp_name, commission)
+
+select emp_name,case
+when comm is not null then 'has comminson'
+else 'give this man some commision'
+end as comm_status
+from employees;
+
+

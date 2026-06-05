@@ -1,0 +1,96 @@
+1.
+customers(customer_id, customer_name)
+orders(order_id, customer_id, amount)
+
+Question:
+Find the customer who spent the highest total amount.
+Expected output:
+| customer_name | total_spent |
+
+with highest_spent as
+(select customer_id,sum(amount) as total_spent
+from orders
+group by customer_id
+having sum(amount) in(select max(sum(amount))
+from orders
+group by customer_id))
+
+select c.customer_name,total_spent
+from customer c inner join highest_spent h
+on c.customer_id=h.customer_id;
+
+2.
+employees(emp_id, emp_name, salary)
+Question:
+
+Find salaries that are assigned to more than one employee.
+Expected output:
+| salary | count_of_employees |
+
+select salary,count(*) as count_of_employees
+from emp
+group by salary
+having count(*)>1;
+
+3.
+restaurants(rest_id, rest_name)
+orders(order_id, rest_id, order_date)
+
+Question:
+Find restaurants that did NOT receive any orders in the last 30 days.
+
+select*
+from restaurants
+where rest_id not in (select rest_id
+from orders
+where order_date between add_months(sysdate,-1) and sysdate);
+
+(or better)
+select*
+from restaurants r
+where r.rest_id not exists(
+select 1
+from orders o
+where r.rest_id=o.rest_id
+and order_date between sysdate-30 and sysdate)
+
+5.
+transactions(
+    txn_id,
+    account_no,
+    txn_type,
+    amount
+)
+txn_type values:
+CREDIT
+DEBIT
+
+Question:
+Find account numbers whose total debit amount is greater than total credit amount.
+
+Expected output:
+| account_no | total_credit | total_debit |
+
+
+
+select ct.account_no,ct.total_credit,dt.total_debit
+from (
+(select account_no,sum(case 
+when txn_type='CREDIT' then amount
+else 0
+end) as total_credit
+from transactions
+group by account_no) ct
+
+inner join
+(select account_no,sum(case 
+when txn_type='DEBIT' then amount
+else 0
+end) as total_debit
+from transactions
+group by account_no) dt) all_details
+
+on ct.account_no=dt.account_no
+where total_debit>total_credit;
+
+
